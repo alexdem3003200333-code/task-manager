@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Мои задачи{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Мои задачи</h1>
+  <a class="btn btn-primary" href="{% url 'task_create' %}">+ Новая задача</a>
+</div>
+
+{% if tasks %}
+  <div class="row">
+    {% for task in tasks %}
+      <div class="col-12 mb-3">
+        <div class="card {% if task.completed %}border-success bg-white{% elif task.is_overdue %}border-danger{% endif %}">
+          <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap">
+              <h2 class="h5 mb-2 {% if task.completed %}text-muted{% endif %}">{{ task.title }}</h2>
+              <div>
+                <span class="badge {{ task.priority_badge }}">{{ task.priority_icon }} {{ task.get_priority_display }}</span>
+                {% if task.completed %}
+                  <span class="badge badge-success">✔ Выполнена</span>
+                {% elif task.is_overdue %}
+                  <span class="badge badge-danger">! Просрочена</span>
+                {% else %}
+                  <span class="badge badge-warning">В работе</span>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if task.description %}
+              <p class="mb-2">{{ task.description }}</p>
+            {% endif %}
+
+            <p class="text-muted small mb-3">
+              Срок: {% if task.due_date %}{{ task.due_date|date:"d.m.Y H:i" }}{% else %}без срока{% endif %}
+            </p>
+
+            <div class="d-flex flex-wrap">
+              <form method="post" action="{% url 'task_toggle' task.id %}" class="mr-2 mb-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-success">
+                  {% if task.completed %}Вернуть в работу{% else %}Отметить выполненной{% endif %}
+                </button>
+              </form>
+              <a class="btn btn-sm btn-outline-secondary mr-2 mb-2" href="{% url 'task_edit' task.id %}">Изменить</a>
+              <a class="btn btn-sm btn-outline-danger mb-2" href="{% url 'task_delete' task.id %}">Удалить</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">Задач пока нет. Создайте первую.</div>
+{% endif %}
+{% endblock %}
